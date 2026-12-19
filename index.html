@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>FastStats — Basketball Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-dark: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --blue: #38bdf8;
+      --border: #334155;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 14px calc(var(--nav-height) + 24px);
+      line-height: 1.35;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* Header & Meta */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    /* Scoreboard Banner */
+    .scoreboard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .pts-box {
+      text-align: center;
+      padding-right: 14px;
+      border-right: 1px solid var(--border);
+      min-width: 78px;
+    }
+
+    .pts-val {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .pts-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .mini-stat-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .mini-stat-lbl {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    /* Section Labels */
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 14px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Shooting Grid */
+    button {
+      touch-action: manipulation;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .shoot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-make {
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      color: #86efac;
+      padding: 15px 10px;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-miss {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: #fca5a5;
+      padding: 15px 10px;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill-count {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    /* Hustle Grid */
+    .hustle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-hustle {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 13px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .btn-hustle .h-lbl {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-hustle .h-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .btn-hustle.foul-warn {
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    /* Action Row */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-undo {
+      background: #334155;
+      padding: 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-save {
+      background: var(--accent);
+      color: #fff;
+      padding: 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: #fca5a5;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* Live Splits Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .splits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .split-box {
+      background: var(--card-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+    }
+
+    .split-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .split-main {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .split-sub {
+      font-size: 0.72rem;
+      color: var(--accent);
+    }
+
+    /* History Cards */
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .game-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .game-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .game-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .game-line strong {
+      color: var(--text);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 10px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(249, 115, 22, 0.12);
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <!-- TAB 1: LIVE GAME -->
+    <section id="view-live" class="view active">
+      <div class="top-bar">
+        <h1>🏀 Live Game</h1>
+        <button class="btn-ghost" onclick="resetCurrentGame()">Reset Game</button>
+      </div>
+
+      <div class="meta-row">
+        <input id="opponent" type="text" placeholder="Opponent (e.g. Tigers)" oninput="saveMeta()" />
+        <input id="gameDate" type="date" onchange="saveMeta()" />
+      </div>
+
+      <div class="scoreboard">
+        <div class="pts-box">
+          <div class="pts-val" id="live-pts">0</div>
+          <div class="pts-lbl">POINTS</div>
+        </div>
+        <div class="mini-stats">
+          <div>
+            <div class="mini-stat-val" id="live-reb">0</div>
+            <div class="mini-stat-lbl">REB</div>
+          </div>
+          <div>
+            <div class="mini-stat-val" id="live-ast">0</div>
+            <div class="mini-stat-lbl">AST</div>
+          </div>
+          <div>
+            <div class="mini-stat-val" id="live-fg">0%</div>
+            <div class="mini-stat-lbl">FG%</div>
+          </div>
+          <div>
+            <div class="mini-stat-val" id="live-efg">0%</div>
+            <div class="mini-stat-lbl">eFG%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>Shooting</span>
+        <span id="live-shot-summary">FG 0/0 · 3P 0/0 · FT 0/0</span>
+      </div>
+      <div class="shoot-grid">
+        <button class="btn-make" onclick="logStat('p2m')">
+          <span>+2 Make</span><span class="pill-count" id="cnt-p2m">0</span>
+        </button>
+        <button class="btn-miss" onclick="logStat('p2x')">
+          <span>2PT Miss</span><span class="pill-count" id="cnt-p2x">0</span>
+        </button>
+
+        <button class="btn-make" onclick="logStat('p3m')">
+          <span>+3 Make</span><span class="pill-count" id="cnt-p3m">0</span>
+        </button>
+        <button class="btn-miss" onclick="logStat('p3x')">
+          <span>3PT Miss</span><span class="pill-count" id="cnt-p3x">0</span>
+        </button>
+
+        <button class="btn-make" onclick="logStat('ftm')">
+          <span>+1 FT Make</span><span class="pill-count" id="cnt-ftm">0</span>
+        </button>
+        <button class="btn-miss" onclick="logStat('ftx')">
+          <span>FT Miss</span><span class="pill-count" id="cnt-ftx">0</span>
+        </button>
+      </div>
+
+      <div class="section-title"><span>Hustle &amp; Box Score</span></div>
+      <div class="hustle-grid">
+        <button class="btn-hustle" onclick="logStat('oreb')">
+          <span class="h-lbl">OREB</span><span class="h-val" id="cnt-oreb">0</span>
+        </button>
+        <button class="btn-hustle" onclick="logStat('dreb')">
+          <span class="h-lbl">DREB</span><span class="h-val" id="cnt-dreb">0</span>
+        </button>
+        <button class="btn-hustle" onclick="logStat('ast')">
+          <span class="h-lbl">AST</span><span class="h-val" id="cnt-ast">0</span>
+        </button>
+        <button class="btn-hustle" onclick="logStat('stl')">
+          <span class="h-lbl">STL</span><span class="h-val" id="cnt-stl">0</span>
+        </button>
+        <button class="btn-hustle" onclick="logStat('blk')">
+          <span class="h-lbl">BLK</span><span class="h-val" id="cnt-blk">0</span>
+        </button>
+        <button class="btn-hustle" onclick="logStat('to')">
+          <span class="h-lbl">TO</span><span class="h-val" id="cnt-to">0</span>
+        </button>
+        <button class="btn-hustle" id="btn-pf" onclick="logStat('pf')" style="grid-column: span 3; flex-direction: row; justify-content: center; gap: 10px;">
+          <span class="h-lbl">PERSONAL FOULS (PF)</span><span class="h-val" id="cnt-pf">0</span>
+        </button>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-undo" onclick="undoLast()">↩ Undo</button>
+        <button class="btn-save" onclick="saveGame()">Save Finished Game</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: SEASON STATS -->
+    <section id="view-season" class="view">
+      <div class="top-bar">
+        <h1>📊 Season Stats</h1>
+        <button class="btn-ghost" onclick="exportCSV()">Export CSV</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">
+          <span>Per-Game Averages</span>
+          <span id="season-games-count">0 Games</span>
+        </div>
+        <div class="splits-grid" id="season-avgs"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;"><span>Shooting &amp; Efficiency</span></div>
+        <div class="splits-grid" id="season-shooting"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="view-history" class="view">
+      <div class="top-bar">
+        <h1>📅 Game History</h1>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-ghost" onclick="exportCSV()">CSV</button>
+          <button class="btn-danger" onclick="clearAllGames()">Clear All</button>
+        </div>
+      </div>
+      <div id="history-list"></div>
+    </section>
+  </div>
+
+  <!-- FLOATING BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="live" onclick="switchTab('live')">
+      <span class="nav-icon">🏀</span><span>Live</span>
+    </button>
+    <button class="nav-btn" data-tab="season" onclick="switchTab('season')">
+      <span class="nav-icon">📊</span><span>Season</span>
+    </button>
+    <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
+      <span class="nav-icon">📅</span><span>History</span>
+    </button>
+  </nav>
+
+  <script>
+    const LIVE_KEY = "faststats_live_v1";
+    const GAMES_KEY = "faststats_games_v1";
+
+    const emptyStats = () => ({
+      opponent: "",
+      date: new Date().toISOString().split("T")[0],
+      p2m: 0, p2x: 0, p3m: 0, p3x: 0, ftm: 0, ftx: 0,
+      oreb: 0, dreb: 0, ast: 0, stl: 0, blk: 0, to: 0, pf: 0,
+      history: []
+    });
+
+    let current = JSON.parse(localStorage.getItem(LIVE_KEY)) || emptyStats();
+    let savedGames = JSON.parse(localStorage.getItem(GAMES_KEY)) || [];
+
+    function calc(s) {
+      const fgm = s.p2m + s.p3m;
+      const fga = s.p2m + s.p2x + s.p3m + s.p3x;
+      const p3a = s.p3m + s.p3x;
+      const fta = s.ftm + s.ftx;
+      const pts = (s.p2m * 2) + (s.p3m * 3) + s.ftm;
+      const reb = s.oreb + s.dreb;
+      const fgPct = fga ? ((fgm / fga) * 100).toFixed(1) : "0.0";
+      const p3Pct = p3a ? ((s.p3m / p3a) * 100).toFixed(1) : "0.0";
+      const ftPct = fta ? ((s.ftm / fta) * 100).toFixed(1) : "0.0";
+      const efgPct = fga ? (((fgm + 0.5 * s.p3m) / fga) * 100).toFixed(1) : "0.0";
+      const tsDenom = 2 * (fga + 0.44 * fta);
+      const tsPct = tsDenom ? ((pts / tsDenom) * 100).toFixed(1) : "0.0";
+      return { pts, reb, fgm, fga, p3a, fta, fgPct, p3Pct, ftPct, efgPct, tsPct };
+    }
+
+    function persistLive() {
+      localStorage.setItem(LIVE_KEY, JSON.stringify(current));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    function saveMeta() {
+      current.opponent = document.getElementById("opponent").value;
+      current.date = document.getElementById("gameDate").value;
+      persistLive();
+    }
+
+    function logStat(key) {
+      current[key] = (current[key] || 0) + 1;
+      current.history.push(key);
+      persistLive();
+      renderLive();
+    }
+
+    function undoLast() {
+      if (!current.history.length) return showToast("Nothing to undo");
+      const last = current.history.pop();
+      if (current[last] > 0) current[last]--;
+      persistLive();
+      renderLive();
+      showToast("Undid " + last.toUpperCase());
+    }
+
+    function resetCurrentGame() {
+      if (!confirm("Reset all stats for the current game?")) return;
+      current = emptyStats();
+      persistLive();
+      renderLive();
+      showToast("Current game cleared");
+    }
+
+    function saveGame() {
+      const m = calc(current);
+      if (m.pts === 0 && m.fga === 0 && m.reb === 0 && current.ast === 0 && current.stl === 0 && current.blk === 0 && current.to === 0 && current.pf === 0) {
+        return showToast("Log at least one stat first");
+      }
+      const record = {
+        id: Date.now(),
+        opponent: current.opponent.trim() || "Game " + (savedGames.length + 1),
+        date: current.date || new Date().toISOString().split("T")[0],
+        p2m: current.p2m, p2x: current.p2x,
+        p3m: current.p3m, p3x: current.p3x,
+        ftm: current.ftm, ftx: current.ftx,
+        oreb: current.oreb, dreb: current.dreb,
+        ast: current.ast, stl: current.stl,
+        blk: current.blk, to: current.to, pf: current.pf
+      };
+      savedGames.unshift(record);
+      localStorage.setItem(GAMES_KEY, JSON.stringify(savedGames));
+      current = emptyStats();
+      persistLive();
+      renderAll();
+      showToast("Game saved!");
+    }
+
+    function deleteGame(id) {
+      if (!confirm("Delete this saved game?")) return;
+      savedGames = savedGames.filter(g => g.id !== id);
+      localStorage.setItem(GAMES_KEY, JSON.stringify(savedGames));
+      renderAll();
+    }
+
+    function clearAllGames() {
+      if (!savedGames.length) return;
+      if (!confirm("Delete ALL saved games? This cannot be undone.")) return;
+      savedGames = [];
+      localStorage.setItem(GAMES_KEY, JSON.stringify(savedGames));
+      renderAll();
+      showToast("All games cleared");
+    }
+
+    function renderLive() {
+      document.getElementById("opponent").value = current.opponent || "";
+      document.getElementById("gameDate").value = current.date || new Date().toISOString().split("T")[0];
+
+      const m = calc(current);
+      document.getElementById("live-pts").textContent = m.pts;
+      document.getElementById("live-reb").textContent = m.reb;
+      document.getElementById("live-ast").textContent = current.ast;
+      document.getElementById("live-fg").textContent = m.fgPct + "%";
+      document.getElementById("live-efg").textContent = m.efgPct + "%";
+      document.getElementById("live-shot-summary").textContent =
+        `FG ${m.fgm}/${m.fga} · 3P ${current.p3m}/${m.p3a} · FT ${current.ftm}/${m.fta}`;
+
+      ["p2m","p2x","p3m","p3x","ftm","ftx","oreb","dreb","ast","stl","blk","to","pf"].forEach(k => {
+        document.getElementById("cnt-" + k).textContent = current[k];
+      });
+
+      const pfBtn = document.getElementById("btn-pf");
+      pfBtn.classList.toggle("foul-warn", current.pf >= 4);
+    }
+
+    function renderSeason() {
+      const n = savedGames.length;
+      document.getElementById("season-games-count").textContent = `${n} Game${n === 1 ? "" : "s"}`;
+
+      const tot = emptyStats();
+      savedGames.forEach(g => {
+        ["p2m","p2x","p3m","p3x","ftm","ftx","oreb","dreb","ast","stl","blk","to","pf"].forEach(k => {
+          tot[k] += g[k] || 0;
+        });
+      });
+
+      const m = calc(tot);
+      const avg = v => n ? (v / n).toFixed(1) : "0.0";
+
+      document.getElementById("season-avgs").innerHTML = [
+        ["PPG", avg(m.pts), `${m.pts} tot`],
+        ["RPG", avg(m.reb), `${m.reb} tot`],
+        ["APG", avg(tot.ast), `${tot.ast} tot`],
+        ["SPG", avg(tot.stl), `${tot.stl} tot`],
+        ["BPG", avg(tot.blk), `${tot.blk} tot`],
+        ["TOPG", avg(tot.to), `${tot.to} tot`]
+      ].map(([lbl, main, sub]) => `
+        <div class="split-box">
+          <div class="split-lbl">${lbl}</div>
+          <div class="split-main">${main}</div>
+          <div class="split-sub">${sub}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("season-shooting").innerHTML = [
+        ["FG%", m.fgPct + "%", `${m.fgm}/${m.fga}`],
+        ["3P%", m.p3Pct + "%", `${tot.p3m}/${m.p3a}`],
+        ["FT%", m.ftPct + "%", `${tot.ftm}/${m.fta}`],
+        ["eFG%", m.efgPct + "%", "Effective FG"],
+        ["TS%", m.tsPct + "%", "True Shooting"],
+        ["PF/G", avg(tot.pf), `${tot.pf} fouls`]
+      ].map(([lbl, main, sub]) => `
+        <div class="split-box">
+          <div class="split-lbl">${lbl}</div>
+          <div class="split-main">${main}</div>
+          <div class="split-sub">${sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderHistory() {
+      const wrap = document.getElementById("history-list");
+      if (!savedGames.length) {
+        wrap.innerHTML = `<div class="empty">No saved games yet.<br/>Finish a game on the Live tab to see it here.</div>`;
+        return;
+      }
+      wrap.innerHTML = savedGames.map(g => {
+        const m = calc(g);
+        return `
+          <div class="game-card">
+            <div class="game-card-top">
+              <div>
+                <div class="game-title">vs. ${escapeHtml(g.opponent)}</div>
+                <div class="game-date">${g.date}</div>
+              </div>
+              <button class="btn-danger" onclick="deleteGame(${g.id})">Delete</button>
+            </div>
+            <div class="game-line">
+              <span><strong>${m.pts}</strong> PTS</span>
+              <span><strong>${m.reb}</strong> REB (${g.oreb}O/${g.dreb}D)</span>
+              <span><strong>${g.ast}</strong> AST</span>
+              <span><strong>${g.stl}</strong> STL</span>
+              <span><strong>${g.blk}</strong> BLK</span>
+              <span><strong>${g.to}</strong> TO</span>
+              <span><strong>${g.pf}</strong> PF</span>
+            </div>
+            <div class="game-line" style="margin-top:6px;">
+              <span>FG: <strong>${m.fgm}/${m.fga}</strong> (${m.fgPct}%)</span>
+              <span>3P: <strong>${g.p3m}/${m.p3a}</strong> (${m.p3Pct}%)</span>
+              <span>FT: <strong>${g.ftm}/${m.fta}</strong> (${m.ftPct}%)</span>
+              <span>eFG: <strong>${m.efgPct}%</strong></span>
+              <span>TS: <strong>${m.tsPct}%</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function exportCSV() {
+      if (!savedGames.length) return showToast("No saved games to export");
+      const headers = ["Date","Opponent","PTS","REB","OREB","DREB","AST","STL","BLK","TO","PF","FGM","FGA","FG%","3PM","3PA","3P%","FTM","FTA","FT%","eFG%","TS%"];
+      const rows = savedGames.map(g => {
+        const m = calc(g);
+        return [
+          g.date, `"${String(g.opponent).replace(/"/g, '""')}"`,
+          m.pts, m.reb, g.oreb, g.dreb, g.ast, g.stl, g.blk, g.to, g.pf,
+          m.fgm, m.fga, m.fgPct, g.p3m, m.p3a, m.p3Pct, g.ftm, g.fta, m.ftPct, m.efgPct, m.tsPct
+        ].join(",");
+      });
+      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `basketball-stats-${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+    }
+
+    function renderAll() {
+      renderLive();
+      renderSeason();
+      renderHistory();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
